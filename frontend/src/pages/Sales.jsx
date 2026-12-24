@@ -1,79 +1,73 @@
-import { FaEdit } from "react-icons/fa";
-import { TiDelete } from "react-icons/ti";
-import { Link } from "react-router";
-import PageNav from "./../components/PageNav";
-import DateFormatter from "../utils/DateFormatter";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import axios from "axios";
+import Loader from "./../components/Loader";
+import SalesTable from "../components/SalesTable";
 
-const cellBorder = "border-2 border-zinc-950 p-10";
+import { useDeleteSale } from "../hooks/useDeleteSale";
+import { useSales } from "../hooks/useSales";
+import { useEffect, useState } from "react";
 
 function Sales() {
-  const queryClient = useQueryClient();
+  const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const { data, isLoading, isError, refetch } = useSales(debouncedSearch);
+  const deleteMutation = useDeleteSale();
 
-  const { data } = useQuery({
-    queryKey: ["sales"],
-    queryFn: () => {
-      return axios.get("http://localhost:3000/api/v1/sales");
-    },
-  });
+  const sales = data?.data?.data?.sales ?? [];
 
-  const deleteMutation = useMutation({
-    mutationFn: (id) =>
-      axios.delete(`http://localhost:3000/api/v1/sales/${id}`),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["sales"] });
-    },
-  });
+  useEffect(() => {
+    const timeoutId = window.setTimeout(() => {
+      setDebouncedSearch(search.trim());
+    }, 300);
+
+    return () => window.clearTimeout(timeoutId);
+  }, [search]);
 
   return (
     <div>
-      <PageNav />
-
-      <div className="flex justify-center px-4">
-        <table className={`${cellBorder} `}>
-          <thead className={cellBorder}>
-            <tr className=" bg-indigo-400 text-white">
-              <th className={cellBorder}>Product</th>
-              <th className={cellBorder}>Amount</th>
-              <th className={cellBorder}>Date</th>
-              <th className={cellBorder}>Customer</th>
-              <th className={cellBorder}>Location</th>
-              <th className={cellBorder}>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {data?.data?.data?.sales.map((item) => (
-              <tr key={item._id}>
-                <td className={cellBorder}>{item.productName}</td>
-                <td className={cellBorder}>Nrs.{item.amount}</td>
-                <td className={cellBorder}>{DateFormatter(item.date)}</td>
-                <td className={cellBorder}>{item.customer}</td>
-                <td className={cellBorder}>{item.location}</td>
-                <td className="p-6">
-                  <div className="flex flex-col gap-2">
-                    <Link
-                      to={`/editSale/${item._id}`}
-                      className="flex items-center gap-2 rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
-                    >
-                      <FaEdit className="h-4 w-4" aria-hidden="true" />
-                      <span>Edit</span>
-                  </Link>
-
-                  <button
-                      className="flex items-center gap-2 rounded-md bg-red-600 px-3 py-2 text-sm font-semibold text-white hover:bg-red-700"
-                    onClick={() => deleteMutation.mutate(item._id)}
-                  >
-                      <TiDelete className="h-5 w-5" aria-hidden="true" />
-                      <span>Delete</span>
-                  </button>
-                  </div>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      <div className="mx-auto mb-5 max-w-2xl px-4">
+        <input
+          type="search"
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+          placeholder="Search product, customer, or location..."
+          className="w-full rounded-md border border-slate-300 px-4 py-2"
+        />
       </div>
+      {isLoading ? (
+        <Loader />
+      ) : isError ? (
+        <div role="alert" className="mt-10 text-center">
+          <p className="mb-3">Could not load sales.</p>
+          <button
+            type="button"
+            onClick={() => refetch()}
+            className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white"
+          >
+            Try again
+          </button>
+        </div>
+      ) : sales.length === 0 ? (
+        <p className="mt-10 text-center">
+          {debouncedSearch ? "No matching sales found" : "NO DATA"}
+        </p>
+      ) : (
+        <>
+          {deleteMutation.isError && (
+            <p
+              role="alert"
+              className="mx-auto mb-4 max-w-5xl rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+            >
+              Could not delete this sale. Please try again.
+            </p>
+          )}
+          <SalesTable
+            sales={sales}
+            onDelete={(id) => deleteMutation.mutate(id)}
+            deletingId={
+              deleteMutation.isPending ? deleteMutation.variables : null
+            }
+          />
+        </>
+      )}
     </div>
   );
 }

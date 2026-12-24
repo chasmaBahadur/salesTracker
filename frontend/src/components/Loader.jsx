@@ -1,5 +1,9 @@
 const Loader = () => {
-  return <div>LOADING</div>;
+  return (
+    <div role="status" className="mt-10 text-center text-slate-600">
+      Loading...
+    </div>
+  );
 };
 
 export default Loader;
