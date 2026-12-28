@@ -2,8 +2,15 @@ import { useQuery } from "@tanstack/react-query";
 import api from "../api/axios";
 
 const fetchCurrentUser = async () => {
-  const response = await api.get("/auth/me");
-  return response.data.user;
+  try {
+    const response = await api.get("/auth/me");
+    return response.data.user;
+  } catch (error) {
+    if (error?.response?.status === 401) {
+      return null;
+    }
+    throw error;
+  }
 };
 
 export const useAuth = () => {

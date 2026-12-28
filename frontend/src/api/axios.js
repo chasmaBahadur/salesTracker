@@ -5,9 +5,10 @@ const configuredApiUrl =
 const apiOrigin = /^https?:\/\//i.test(configuredApiUrl)
   ? configuredApiUrl
   : `https://${configuredApiUrl}`;
+const apiRoot = apiOrigin.replace(/\/api(?:\/v\d+)?\/?$/i, "");
 
 const api = axios.create({
-  baseURL: `${apiOrigin.replace(/\/$/, "")}/api/`,
+  baseURL: `${apiRoot.replace(/\/$/, "")}/api/`,
   withCredentials: true, // Tells browser to send/receive HttpOnly cookies
 });
 
