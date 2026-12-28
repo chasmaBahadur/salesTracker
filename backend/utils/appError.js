@@ -1,4 +1,4 @@
-const errorHandler = (error, req, res, next) => {
+const AppError = (error, req, res, next) => {
   if (res.headersSent) {
     return next(error);
   }
@@ -18,10 +18,15 @@ const errorHandler = (error, req, res, next) => {
       .join(", ");
   }
 
+  if (statusCode >= 500) {
+    console.error(error);
+    message = "Internal server error";
+  }
+
   return res.status(statusCode).json({
     status: statusCode >= 500 ? "error" : "fail",
     message,
   });
 };
 
-module.exports = errorHandler;
+module.exports = AppError;

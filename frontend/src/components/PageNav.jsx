@@ -1,6 +1,19 @@
-import { Link, NavLink } from "react-router";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Link, NavLink, useNavigate } from "react-router";
+import { logoutUser } from "../api/loginApi";
 
 const NavBar = () => {
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+
+  const logoutMutation = useMutation({
+    mutationFn: logoutUser,
+    onSuccess: () => {
+      queryClient.setQueryData(["authUser"], null);
+      navigate("/", { replace: true });
+    },
+  });
+
   return (
     <nav
       aria-label="Main"
@@ -8,7 +21,7 @@ const NavBar = () => {
     >
       <div className="max-w-5xl mx-auto flex flex-wrap items-center gap-3 px-4 py-3">
         <Link
-          to="/"
+          to="/dashboard"
           className="flex items-center gap-2 text-lg font-bold text-slate-900"
         >
           <img src="/logo.png" width="50" alt="AniSekai logo" />
@@ -21,16 +34,43 @@ const NavBar = () => {
         >
           <NavLink
             to="/sales/new"
-            className="rounded-full bg-indigo-600 px-4 py-2 text-center text-sm font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:ring-offset-2"
+            className={({ isActive }) =>
+              `rounded-full px-4 py-2 text-center text-sm font-medium text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2 ${
+                isActive
+                  ? "bg-indigo-800 hover:bg-indigo-900"
+                  : "bg-indigo-600 hover:bg-indigo-700"
+              }`
+            }
           >
             Create sale
           </NavLink>
           <NavLink
             to="/sales"
-            className="rounded-full bg-indigo-600 px-4 py-2 text-center text-sm font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:ring-offset-2"
+            end
+            className={({ isActive }) =>
+              `rounded-full px-4 py-2 text-center text-sm font-medium text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2 ${
+                isActive
+                  ? "bg-indigo-800 hover:bg-indigo-900"
+                  : "bg-indigo-600 hover:bg-indigo-700"
+              }`
+            }
           >
             Sales
           </NavLink>
+          <button
+            type="button"
+            onClick={() => logoutMutation.mutate()}
+            disabled={logoutMutation.isPending}
+            className="rounded-full border border-slate-300 px-4 py-2 text-center text-sm font-medium text-slate-700 hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2"
+          >
+            {logoutMutation.isPending ? "Logging out..." : "Log out"}
+          </button>
+          {logoutMutation.isError && (
+            <p role="alert" className="text-sm text-red-600">
+              {logoutMutation.error.response?.data?.message ||
+                "Could not log out. Please try again."}
+            </p>
+          )}
         </div>
       </div>
     </nav>

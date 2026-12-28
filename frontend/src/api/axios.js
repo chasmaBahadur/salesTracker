@@ -1,0 +1,26 @@
+import axios from "axios";
+
+const configuredApiUrl =
+  import.meta.env.VITE_API_URL || "http://localhost:3000";
+const apiOrigin = /^https?:\/\//i.test(configuredApiUrl)
+  ? configuredApiUrl
+  : `https://${configuredApiUrl}`;
+
+const api = axios.create({
+  baseURL: `${apiOrigin.replace(/\/$/, "")}/api/`,
+  withCredentials: true, // Tells browser to send/receive HttpOnly cookies
+});
+
+// Redirect to login if backend returns 401
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    const isAuthCheck = error.config?.url?.includes("/auth/me");
+    if (error.response?.status === 401 && !isAuthCheck) {
+      window.location.href = "/";
+    }
+    return Promise.reject(error);
+  },
+);
+
+export default api;

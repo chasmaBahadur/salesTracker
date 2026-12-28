@@ -24,10 +24,12 @@ const SaleForm = ({
     register,
     handleSubmit,
     reset,
-    formState: { errors, isSubmitting },
+    formState: { errors, isDirty, isSubmitting },
   } = useForm({
     defaultValues: initialValues ?? emptySale,
   });
+
+  const isUnchangedEdit = Boolean(initialValues) && !isDirty;
 
   useEffect(() => {
     if (initialValues) {
@@ -156,7 +158,7 @@ const SaleForm = ({
 
       <button
         type="submit"
-        disabled={isSubmitting || isPending}
+        disabled={isSubmitting || isPending || isUnchangedEdit}
         className="w-full rounded-lg bg-indigo-600 py-2 font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
       >
         {isPending ? pendingLabel : submitLabel}

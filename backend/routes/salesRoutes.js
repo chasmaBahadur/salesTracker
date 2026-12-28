@@ -1,6 +1,9 @@
 const express = require("express");
 const saleController = require("./../controllers/salesController");
+const { verifyToken, verifyAdmin } = require("../middleware/authMiddleware");
 const router = express.Router();
+
+router.use(verifyToken, verifyAdmin);
 
 router
   .route("/")

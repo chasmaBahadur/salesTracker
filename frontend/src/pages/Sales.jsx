@@ -13,6 +13,12 @@ function Sales() {
 
   const sales = data?.data?.data?.sales ?? [];
 
+  const handleDelete = (id) => {
+    if (window.confirm("Delete this sale? This action cannot be undone.")) {
+      deleteMutation.mutate(id);
+    }
+  };
+
   useEffect(() => {
     const timeoutId = window.setTimeout(() => {
       setDebouncedSearch(search.trim());
@@ -61,7 +67,7 @@ function Sales() {
           )}
           <SalesTable
             sales={sales}
-            onDelete={(id) => deleteMutation.mutate(id)}
+            onDelete={handleDelete}
             deletingId={
               deleteMutation.isPending ? deleteMutation.variables : null
             }

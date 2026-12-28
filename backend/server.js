@@ -1,5 +1,25 @@
+const mongoose = require("mongoose");
 const app = require("./app");
 
-app.listen(process.env.PORT, () => {
-  console.log(`Example app listening on port ${process.env.PORT}`);
+const port = process.env.PORT || 3000;
+
+const startServer = async () => {
+  if (!process.env.DATABASE) {
+    throw new Error("DATABASE environment variable is required");
+  }
+  if (!process.env.JWT_SECRET) {
+    throw new Error("JWT_SECRET environment variable is required");
+  }
+
+  await mongoose.connect(process.env.DATABASE);
+  console.log("DB Connection Successful");
+
+  app.listen(port, () => {
+    console.log(`Server listening on port ${port}`);
+  });
+};
+
+startServer().catch((error) => {
+  console.error("Server startup failed:", error);
+  process.exit(1);
 });

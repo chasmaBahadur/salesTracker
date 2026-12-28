@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import SaleForm from "../components/SaleForm";
 import { useSale } from "../hooks/useSale";
@@ -14,6 +14,19 @@ const EditSale = () => {
   const updateMutation = useUpdateSale(id);
 
   const sale = saleResponse?.data?.data?.sales;
+  const initialValues = useMemo(
+    () =>
+      sale
+        ? {
+            productName: sale.productName ?? "",
+            amount: sale.amount,
+            quantity: sale.quantity,
+            customer: sale.customer ?? "",
+            location: sale.location ?? "",
+          }
+        : undefined,
+    [sale],
+  );
 
   async function onSubmit(formData) {
     setSubmitError("");
@@ -46,13 +59,7 @@ const EditSale = () => {
 
       {sale && (
         <SaleForm
-          initialValues={{
-            productName: sale.productName ?? "",
-            amount: sale.amount,
-            quantity: sale.quantity,
-            customer: sale.customer ?? "",
-            location: sale.location ?? "",
-          }}
+          initialValues={initialValues}
           onSubmit={onSubmit}
           submitError={submitError}
           successMessage={successMessage}
