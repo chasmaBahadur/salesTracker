@@ -4,7 +4,7 @@ const helmet = require("helmet");
 require("dotenv").config();
 var cookieParser = require("cookie-parser");
 
-const rateLimit = require("express-rate-limit");
+const { rateLimit } = require("express-rate-limit");
 const saleRouter = require("./routes/salesRoutes");
 const authRoutes = require("./routes/authRoutes");
 const appError = require("./utils/appError");
@@ -21,9 +21,10 @@ const allowedOrigins = (process.env.FRONTEND_URL || "http://localhost:5173")
   .map((origin) => origin.trim())
   .filter(Boolean)
   .map((origin) =>
-    (
-      /^https?:\/\//i.test(origin) ? origin : `https://${origin}`
-    ).replace(/\/$/, ""),
+    (/^https?:\/\//i.test(origin) ? origin : `https://${origin}`).replace(
+      /\/$/,
+      "",
+    ),
   );
 
 app.use(
