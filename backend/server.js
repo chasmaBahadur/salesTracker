@@ -10,6 +10,11 @@ const startServer = async () => {
   if (!process.env.JWT_SECRET) {
     throw new Error("JWT_SECRET environment variable is required");
   }
+  if (process.env.NODE_ENV === "production" && !process.env.FRONTEND_URL) {
+    throw new Error(
+      "FRONTEND_URL environment variable is required in production",
+    );
+  }
 
   await mongoose.connect(process.env.DATABASE);
   console.log("DB Connection Successful");

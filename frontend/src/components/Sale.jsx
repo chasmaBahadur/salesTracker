@@ -9,6 +9,7 @@ const Sale = ({ sale, onDelete, isDeleting }) => {
   return (
     <tr key={sale._id}>
       <td className={cellBorder}>{sale.productName}</td>
+      <td className={cellBorder}>{sale.quantity}</td>
       <td className={cellBorder}>Nrs.{sale.amount}</td>
       <td className={cellBorder}>{DateFormatter(sale.date)}</td>
       <td className={cellBorder}>{sale.customer}</td>

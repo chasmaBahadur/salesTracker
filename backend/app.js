@@ -53,10 +53,20 @@ const limiter = rateLimit({
 app.use("/api", limiter);
 
 // data sanitzation against sql injection
-app.use(mongoSanitize());
 app.use(express.json());
 
 app.use(cookieParser());
+
+app.use((req, res, next) => {
+  Object.defineProperty(req, "query", {
+    configurable: true,
+    enumerable: true,
+    value: req.query,
+    writable: true,
+  });
+  next();
+});
+app.use(mongoSanitize());
 
 app.get("/", (req, res) => {
   res.send("You fetched sales Data");

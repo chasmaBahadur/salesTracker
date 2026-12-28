@@ -7,6 +7,7 @@ const SalesTable = ({ sales, onDelete, deletingId }) => {
         <thead>
           <tr className="bg-indigo-600 text-white">
             <th className={cellBorder}>Product</th>
+            <th className={cellBorder}>Quantity</th>
             <th className={cellBorder}>Amount</th>
             <th className={cellBorder}>Date</th>
             <th className={cellBorder}>Customer</th>

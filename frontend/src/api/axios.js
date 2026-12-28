@@ -16,7 +16,8 @@ api.interceptors.response.use(
   (response) => response,
   (error) => {
     const isAuthCheck = error.config?.url?.includes("/auth/me");
-    if (error.response?.status === 401 && !isAuthCheck) {
+    const isLoginRequest = error.config?.url?.includes("/auth/login");
+    if (error.response?.status === 401 && !isAuthCheck && !isLoginRequest) {
       window.location.href = "/";
     }
     return Promise.reject(error);

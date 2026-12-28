@@ -5,6 +5,16 @@ const User = require("./models/userModel");
 
 const seedAdmin = async () => {
   try {
+    if (
+      !process.env.DATABASE ||
+      !process.env.ADMIN_EMAIL ||
+      !process.env.ADMIN_PASSWORD
+    ) {
+      throw new Error(
+        "DATABASE, ADMIN_EMAIL, and ADMIN_PASSWORD are required",
+      );
+    }
+
     // 1. Connect to MongoDB
     await mongoose.connect(process.env.DATABASE);
     console.log("Connected to MongoDB...");
