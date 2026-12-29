@@ -22,6 +22,7 @@ function LoginForm() {
   const loginMutation = useMutation({
     mutationFn: loginUser,
     onSuccess: async (data) => {
+      await queryClient.cancelQueries({ queryKey: ["authUser"] });
       if (data.user) {
         queryClient.setQueryData(["authUser"], data.user);
       } else {
