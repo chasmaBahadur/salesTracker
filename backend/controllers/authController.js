@@ -37,7 +37,7 @@ exports.login = async (req, res) => {
     res.cookie("token", token, {
       httpOnly: true, // Blocks JavaScript access (prevents XSS theft)
       secure: process.env.NODE_ENV === "production", // HTTPS only in production
-      sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+      sameSite: "lax",
       maxAge: 10 * 60 * 1000,
     });
 
