@@ -1,6 +1,7 @@
 const express = require("express");
 const cors = require("cors");
 const helmet = require("helmet");
+const path = require("path");
 require("dotenv").config();
 var cookieParser = require("cookie-parser");
 
@@ -16,8 +17,13 @@ app.set("trust proxy", 1);
 // set Security HTTP headers
 app.use(helmet());
 
-const allowedOrigins = (process.env.FRONTEND_URL || "http://localhost:5173")
-  .split(",")
+const configuredOrigins = [
+  ...(process.env.FRONTEND_URL || "").split(","),
+  process.env.RENDER_EXTERNAL_URL,
+  ...(process.env.NODE_ENV === "production" ? [] : ["http://localhost:5173"]),
+].filter(Boolean);
+
+const allowedOrigins = configuredOrigins
   .map((origin) => origin.trim())
   .filter(Boolean)
   .map((origin) =>
@@ -68,16 +74,31 @@ app.use((req, res, next) => {
 });
 app.use(mongoSanitize());
 
-app.get("/", (req, res) => {
-  res.send("You fetched sales Data");
-});
-
 app.get("/health", (req, res) => {
   res.status(200).json({ status: "ok" });
 });
 
 app.use("/api/sales", saleRouter);
 app.use("/api/auth", authRoutes);
+
+const frontendDist = path.join(__dirname, "../frontend/dist");
+app.use(express.static(frontendDist));
+app.use((req, res, next) => {
+  if (
+    req.method !== "GET" ||
+    req.path === "/api" ||
+    req.path.startsWith("/api/")
+  ) {
+    next();
+    return;
+  }
+
+  res.sendFile(path.join(frontendDist, "index.html"), (error) => {
+    if (error) {
+      next(error);
+    }
+  });
+});
 
 app.use(appError);
 

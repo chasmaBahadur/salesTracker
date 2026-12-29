@@ -1,14 +1,20 @@
 import axios from "axios";
 
-const configuredApiUrl =
-  import.meta.env.VITE_API_URL || "http://localhost:3000";
-const apiOrigin = /^https?:\/\//i.test(configuredApiUrl)
-  ? configuredApiUrl
-  : `https://${configuredApiUrl}`;
-const apiRoot = apiOrigin.replace(/\/api(?:\/v\d+)?\/?$/i, "");
+const configuredApiUrl = import.meta.env.VITE_API_URL;
+const apiBaseUrl = configuredApiUrl
+  ? `${(
+      /^https?:\/\//i.test(configuredApiUrl)
+        ? configuredApiUrl
+        : `https://${configuredApiUrl}`
+    )
+      .replace(/\/api(?:\/v\d+)?\/?$/i, "")
+      .replace(/\/$/, "")}/api/`
+  : import.meta.env.DEV
+    ? "http://localhost:3000/api/"
+    : "/api/";
 
 const api = axios.create({
-  baseURL: `${apiRoot.replace(/\/$/, "")}/api/`,
+  baseURL: apiBaseUrl,
   withCredentials: true, // Tells browser to send/receive HttpOnly cookies
 });
 

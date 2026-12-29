@@ -10,9 +10,13 @@ const startServer = async () => {
   if (!process.env.JWT_SECRET) {
     throw new Error("JWT_SECRET environment variable is required");
   }
-  if (process.env.NODE_ENV === "production" && !process.env.FRONTEND_URL) {
+  if (
+    process.env.NODE_ENV === "production" &&
+    !process.env.FRONTEND_URL &&
+    !process.env.RENDER_EXTERNAL_URL
+  ) {
     throw new Error(
-      "FRONTEND_URL environment variable is required in production",
+      "FRONTEND_URL or RENDER_EXTERNAL_URL is required in production",
     );
   }
 
